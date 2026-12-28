@@ -1,9 +1,10 @@
+source 'https://cocoapods.org'
 platform :ios, '12.0'
 
 target 'RealmBrowserExample' do
   use_frameworks!
 
-  pod 'Realm'
+  pod 'Realm', '~> 10.40.0'
   pod 'TORoundedTableView'
   pod 'TOSplitViewController'
   pod 'TODocumentPickerViewController'
