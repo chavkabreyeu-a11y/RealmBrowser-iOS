@@ -1,4 +1,4 @@
-name: Build RealmBrowser IPA (Unsigned)
+name: Build RealmBrowser IPA (Rápido)
 
 on:
   workflow_dispatch:
@@ -10,13 +10,12 @@ jobs:
       - name: Baixar código do fork
         uses: actions/checkout@v4
 
-      - name: Remover Podfile.lock antigo se existir
-        run: rm -f Podfile.lock
+      - name: Remover Podfile.lock antigo e instalar Pods
+        run: |
+          rm -f Podfile.lock
+          pod install
 
-      - name: Instalar dependências (CocoaPods)
-        run: pod repo update && pod install
-
-      - name: Compilar RealmBrowserExample (Unsigned)
+      - name: Compilar RealmBrowserExample (Apenas arm64)
         run: |
           xcodebuild \
             -workspace RealmBrowser.xcworkspace \
@@ -24,6 +23,8 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
@@ -32,7 +33,7 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/RealmBrowserExample.app Payload/
-          zip -r RealmBrowser-Unsigned.ipa Payload
+          zip -qr RealmBrowser-Unsigned.ipa Payload
 
       - name: Disponibilizar IPA para download
         uses: actions/upload-artifact@v4
